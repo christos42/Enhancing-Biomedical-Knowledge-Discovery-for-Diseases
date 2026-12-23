@@ -1,0 +1,63 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      # The experiments reuse module names, so each part is checked on its own
+      - run: mypy --explicit-package-bases [0-9]*.py utils
+      - run: cd annotation && MYPYPATH=../utils mypy *.py
+      - run: cd relation_detection && MYPYPATH=.. mypy *.py
+      - run: cd relation_detection/probing && MYPYPATH=../.. mypy *.py
+      - run: cd embedding_learning && MYPYPATH=.. mypy *.py
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: pipeline
+            requirements: requirements.txt
+          - suite: annotation
+            requirements: annotation/requirements.txt
+          - suite: experiments
+            requirements: relation_detection/requirements.txt
+    name: tests (${{ matrix.suite }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            ${{ matrix.requirements }}
+            requirements-dev.txt
+      # The CPU build, instead of several GB of CUDA libraries
+      - if: matrix.suite != 'pipeline'
+        run: pip install torch==2.0.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r ${{ matrix.requirements }} -r requirements-dev.txt
+      - if: matrix.suite == 'pipeline'
+        run: python -m nltk.downloader punkt
+      - run: pytest tests/${{ matrix.suite }}

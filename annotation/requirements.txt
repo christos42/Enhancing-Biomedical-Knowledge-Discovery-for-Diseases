@@ -2,6 +2,8 @@
 # in README.md
 numpy==1.23.5
 streamlit==1.20.0
+# Used by streamlit; pyarrow 26+ needs numpy 2
+pyarrow==25.0.1
 scispacy==0.5.1
 # spaCy 3.4 imports pkg_resources, which setuptools 81+ no longer provides
 setuptools<81

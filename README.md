@@ -25,6 +25,16 @@ and pin a different scikit-learn version, so use a separate environment for them
  - nmslib (tested with version 2.1.2)
  - [pymetamap](https://github.com/AnthonyMRios/pymetamap)
 
+Step 3 also needs the sentence tokenizer of nltk: ```python -m nltk.downloader punkt```.
+
+### Tests
+There is a test suite for each environment. Install ```requirements-dev.txt``` next to the requirements of the part and run its suite:
+ - Pipeline (```requirements.txt```): ```pytest tests/pipeline```
+ - Annotation (```annotation/requirements.txt```): ```pytest tests/annotation```
+ - Experiments (```relation_detection/requirements.txt```): ```pytest tests/experiments```
+
+GitHub Actions runs the three suites and the code style checks for every pull request.
+
 ### Execution steps
 - Run ```1_extract_pmid_per_disease.py --query [--output_path]``` to extract the related PubMed article PMIDs given the query term (e.g.  <i>python 1_extract_pmid_per_disease.py --query 'rett syndrome'</i>). Arguments:
   - query (string): the query term for the search (e.g. rett syndrome or alzheimer's disease)

@@ -1,0 +1,4 @@
+# Tools of the tests and the code style checks, to install next to a part's requirements
+pytest==9.2.0
+ruff==0.17.8
+mypy==2.5.0
