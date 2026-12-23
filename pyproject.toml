@@ -24,6 +24,9 @@ ignore = [
     "D107",    # constructor arguments are documented in the class docstring
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN", "D102", "D103"]  # the test names describe the tests
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
@@ -37,3 +40,11 @@ convention = "google"
 python_version = "3.11"
 disallow_untyped_defs = true
 ignore_missing_imports = true
+
+# Each suite runs in the environment of the code it tests:
+#   pytest tests/pipeline      (requirements.txt)
+#   pytest tests/annotation    (annotation/requirements.txt)
+#   pytest tests/experiments   (relation_detection/requirements.txt)
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+pythonpath = ["."]
